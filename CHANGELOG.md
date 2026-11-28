@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/jwt/ruby-jwt-eddsa/compare/v1.1.0...v2.0.0) (2026-11-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* signing with Ed25519 or ED25519, or with a JWK whose alg is Ed25519, now writes "alg": "Ed25519" instead of "alg": "EdDSA". Sign with EdDSA to keep the old header.
+
+### Features
+
+* Sign Ed25519 tokens with the RFC 9864 algorithm name ([#35](https://github.com/jwt/ruby-jwt-eddsa/issues/35)) ([edcd974](https://github.com/jwt/ruby-jwt-eddsa/commit/edcd974f27f3dc329b2100010812fc0103017da5))
+
 ## [1.1.0](https://github.com/jwt/ruby-jwt-eddsa/compare/v1.0.0...v1.1.0) (2026-11-04)
 
 
