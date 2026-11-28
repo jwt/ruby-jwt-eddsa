@@ -32,13 +32,16 @@ Two algorithm names are supported for Ed25519 keys:
 - `EdDSA`, from [RFC 8037](https://datatracker.ietf.org/doc/html/rfc8037). Most JWT libraries support it.
 - `Ed25519`, from [RFC 9864](https://datatracker.ietf.org/doc/html/rfc9864), which deprecates `EdDSA` in favour of names that identify the curve.
 
-The name you sign with is written to the `alg` header, and a token only verifies when its name is allowed. A token signed with `Ed25519` is rejected when only `EdDSA` is allowed, and the other way round.
+The `alg` header names the algorithm you sign with, in its registered spelling. ruby-jwt looks algorithm names up regardless of case, so signing with `Ed25519` or `ED25519` writes `"alg": "Ed25519"`, and signing with `EdDSA` writes `"alg": "EdDSA"`.
 
-An OKP JWK without `alg` signs with `EdDSA`. To sign with `Ed25519`, create the JWK with `alg: "Ed25519"`.
+`JWT.decode` only accepts a token whose `alg` is one of the allowed algorithms, also when the keys come from a JWKS. A token signed with `Ed25519` is rejected when only `EdDSA` is allowed, and the other way round. `JWT::EncodedToken#verify_signature!` with a key passed directly checks the signature with the allowed algorithms, but does not compare them with the `alg` header.
+
+An OKP JWK without `alg` uses `EdDSA`. To sign or verify `Ed25519` tokens with `JWT::Token` and `JWT::EncodedToken` using a JWK as the key, create the JWK with `alg: "Ed25519"`. In a JWKS given to `jwks:`, a JWK without `alg` verifies tokens with either name.
 
 ### Upgrading to 2.0
 
-`ED25519` used to be an alias that signed tokens with `"alg": "EdDSA"`. It now means the RFC 9864 algorithm and writes `"alg": "Ed25519"`, because algorithm names are looked up regardless of case. If the tokens you sign must keep `"alg": "EdDSA"`, for example because the verifier only allows `EdDSA`, sign with `EdDSA` instead.
+- Signing with `Ed25519` or `ED25519`, or with a JWK whose `alg` is `Ed25519`, used to write `"alg": "EdDSA"`. It now writes `"alg": "Ed25519"`. If the tokens you sign must keep `"alg": "EdDSA"`, for example because the verifier only allows `EdDSA`, sign with `EdDSA` instead.
+- ruby-jwt 3.1 or later is required.
 
 OKP JWKs must specify `crv: "Ed25519"` to provide a signing or verification key.
 Requesting a key with a missing or unsupported curve (including `X25519` and
