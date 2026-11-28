@@ -28,12 +28,8 @@ module JWT
         false
       end
 
-      def header(*)
-        { "alg" => "EdDSA" }
-      end
-
       register_algorithm(new("EdDSA"))
-      register_algorithm(new("ED25519"))
+      register_algorithm(new("Ed25519"))
     end
   end
 end

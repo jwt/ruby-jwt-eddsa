@@ -17,11 +17,37 @@ RSpec.describe "Usage via ruby-jwt" do
       end
     end
 
+    context "when encoding with Ed25519" do
+      it "sets the alg header to Ed25519" do
+        token = JWT.encode(payload, private_key, "Ed25519")
+        expect(JWT.decode(token, public_key, true, algorithm: "Ed25519"))
+          .to eq([payload, { "alg" => "Ed25519" }])
+      end
+
+      it "is rejected when only EdDSA is allowed" do
+        token = JWT.encode(payload, private_key, "Ed25519")
+
+        expect do
+          JWT.decode(token, public_key, true, algorithm: "EdDSA")
+        end.to raise_error(JWT::IncorrectAlgorithm)
+      end
+    end
+
     context "when encoding with ED25519" do
-      it "executes successfully" do
+      it "sets the alg header to Ed25519" do
         token = JWT.encode(payload, private_key, "ED25519")
-        expect(JWT.decode(token, public_key, true, algorithm: "EdDSA"))
-          .to eq([payload, { "alg" => "EdDSA" }])
+        expect(JWT.decode(token, public_key, true, algorithm: "Ed25519"))
+          .to eq([payload, { "alg" => "Ed25519" }])
+      end
+    end
+
+    context "when decoding an EdDSA token with only Ed25519 allowed" do
+      it "raises an incorrect algorithm error" do
+        token = JWT.encode(payload, private_key, "EdDSA")
+
+        expect do
+          JWT.decode(token, public_key, true, algorithm: "Ed25519")
+        end.to raise_error(JWT::IncorrectAlgorithm)
       end
     end
 
@@ -67,6 +93,13 @@ RSpec.describe "Usage via ruby-jwt" do
       payload, _header = JWT.decode(signed_token, nil, true,
                                     { algorithms: ["EDDSA"], jwks: key_loader })
       expect(payload).to eq(token_payload)
+    end
+
+    it "decodes an Ed25519 token with a JWK without alg" do
+      token = JWT.encode(token_payload, jwk.signing_key, "Ed25519", token_headers)
+      payload, header = JWT.decode(token, nil, true, algorithms: ["Ed25519"], jwks: public_jwks)
+
+      expect([payload, header["alg"]]).to eq([token_payload, "Ed25519"])
     end
 
     it "rejects an Ed25519 key labelled as X25519" do
@@ -116,6 +149,20 @@ RSpec.describe "Usage via ruby-jwt" do
 
       encoded_token = JWT::EncodedToken.new(token.jwt)
       encoded_token.verify!(signature: { algorithm: %w[HS256 EdDSA], key: jwk })
+    end
+
+    context "when the jwk names Ed25519 as its algorithm" do
+      let(:jwk) { JWT::JWK.new(Ed25519::SigningKey.new(SecureRandom.hex), alg: "Ed25519") }
+
+      it "signs and verifies with Ed25519" do
+        token = JWT::Token.new(payload: {}, header: {})
+
+        token.sign!(algorithm: "Ed25519", key: jwk)
+
+        encoded_token = JWT::EncodedToken.new(token.jwt)
+        encoded_token.verify!(signature: { algorithm: "Ed25519", key: jwk })
+        expect(encoded_token.header).to eq("alg" => "Ed25519")
+      end
     end
   end
 end

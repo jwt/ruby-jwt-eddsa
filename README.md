@@ -27,6 +27,19 @@ token = JWT.encode({pay: "load"}, private_key, "EdDSA")
 payload, header = JWT.decode(token, private_key.verify_key, true, algorithm: "EdDSA")
 ```
 
+Two algorithm names are supported for Ed25519 keys:
+
+- `EdDSA`, from [RFC 8037](https://datatracker.ietf.org/doc/html/rfc8037). Most JWT libraries support it.
+- `Ed25519`, from [RFC 9864](https://datatracker.ietf.org/doc/html/rfc9864), which deprecates `EdDSA` in favour of names that identify the curve.
+
+The name you sign with is written to the `alg` header, and a token only verifies when its name is allowed. A token signed with `Ed25519` is rejected when only `EdDSA` is allowed, and the other way round.
+
+An OKP JWK without `alg` signs with `EdDSA`. To sign with `Ed25519`, create the JWK with `alg: "Ed25519"`.
+
+### Upgrading to 2.0
+
+`ED25519` used to be an alias that signed tokens with `"alg": "EdDSA"`. It now means the RFC 9864 algorithm and writes `"alg": "Ed25519"`, because algorithm names are looked up regardless of case. If the tokens you sign must keep `"alg": "EdDSA"`, for example because the verifier only allows `EdDSA`, sign with `EdDSA` instead.
+
 OKP JWKs must specify `crv: "Ed25519"` to provide a signing or verification key.
 Requesting a key with a missing or unsupported curve (including `X25519` and
 `Ed448`) raises `JWT::JWKError`. Such JWKs can still be imported, so an unrelated
