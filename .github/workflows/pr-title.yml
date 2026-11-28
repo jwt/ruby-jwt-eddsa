@@ -1,18 +1,26 @@
-name: PR Conventional Commit Validation
+---
+name: PR title
 
-permissions:
-  contents: read
-
-on:
+"on":
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
 
 jobs:
-  validate-pr-title:
+  conventional-commit:
+    name: Conventional Commits
     runs-on: ubuntu-latest
     steps:
-      - name: PR Conventional Commit Validation
-        uses: ytanikin/PRConventionalCommits@8d258b54939f6769fcd935a52b96d6b0383a00c5 # 1.2.0
-        with:
-          task_types: '["feat","fix","docs","test","ci","refactor","perf","chore","revert"]'
-          add_label: 'false'
+      - name: Check the PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|test|ci|refactor|perf|chore|revert)(\([a-z0-9._/-]+\))?!?: [^ ].*'
+          if printf '%s' "$TITLE" | grep -Eq "$pattern"; then
+            echo "PR title follows Conventional Commits: $TITLE"
+          else
+            echo "::error::The PR title must follow Conventional Commits, for example 'fix: Reject keys on other curves' or 'feat!: Drop Ruby 2.5'. It becomes the squash commit message, and the changelog is generated from it."
+            echo "Title: $TITLE"
+            exit 1
+          fi
