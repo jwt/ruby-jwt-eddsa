@@ -40,8 +40,7 @@ An OKP JWK without `alg` uses `EdDSA`. To sign or verify `Ed25519` tokens with `
 
 ### Upgrading to 2.0
 
-- Signing with `Ed25519` or `ED25519`, or with a JWK whose `alg` is `Ed25519`, used to write `"alg": "EdDSA"`. It now writes `"alg": "Ed25519"`. If the tokens you sign must keep `"alg": "EdDSA"`, for example because the verifier only allows `EdDSA`, sign with `EdDSA` instead.
-- ruby-jwt 3.1 or later is required.
+Signing with `Ed25519` or `ED25519`, or with a JWK whose `alg` is `Ed25519`, used to write `"alg": "EdDSA"`. It now writes `"alg": "Ed25519"`. If the tokens you sign must keep `"alg": "EdDSA"`, for example because the verifier only allows `EdDSA`, sign with `EdDSA` instead.
 
 OKP JWKs must specify `crv: "Ed25519"` to provide a signing or verification key.
 Requesting a key with a missing or unsupported curve (including `X25519` and
