@@ -140,6 +140,10 @@ RSpec.describe "Usage via ruby-jwt" do
   end
 
   describe "JWK as key" do
+    before do
+      skip "JWT::Token with a JWK needs ruby-jwt 3.1 or later" if JWT.gem_version < Gem::Version.new("3.1")
+    end
+
     let(:jwk) { JWT::JWK.new(Ed25519::SigningKey.new(SecureRandom.hex)) }
 
     it "signs and verifies using the jwk" do
